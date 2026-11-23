@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Original dataset
+AMi-Br/
+
+# Generated datasets and model checkpoints
+data/X.npy
+data/meta.csv
+data/*.pt
+data/*_oof.npy

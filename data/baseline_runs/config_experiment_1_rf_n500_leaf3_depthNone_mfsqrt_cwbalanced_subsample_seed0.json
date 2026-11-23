@@ -1,0 +1,20 @@
+{
+ "tag": "experiment_1_rf_n500_leaf3_depthNone_mfsqrt_cwbalanced_subsample_seed0",
+ "args": {
+  "data": "data",
+  "out": null,
+  "threads": 4,
+  "name": "experiment_1",
+  "features": null,
+  "n_estimators": 500,
+  "min_samples_leaf": 3,
+  "max_depth": null,
+  "max_features": "sqrt",
+  "class_weight": "balanced_subsample",
+  "seed": 0,
+  "overwrite": false
+ },
+ "n_features": 167,
+ "feature_file": null,
+ "device": "cpu"
+}
