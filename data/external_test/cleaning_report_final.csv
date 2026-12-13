@@ -1,0 +1,3 @@
+dataset,raw,raw_atypical,dropped_unreadable_or_wrong_size,dropped_identical_to_AMiBr_training_image,dropped_duplicate_groups_with_conflicting_labels,dropped_images_in_conflicting_groups,dropped_byte_identical_extra_copies,final,final_atypical,final_atypical_rate,dropped_label_mismatch_or_no_csv_row
+AtNorM-Br,746,128,0,0,2,7,30,709,122,0.1721,
+AtNorM-MD,2107,219,0,0,0,0,0,2107,219,0.1039,0.0

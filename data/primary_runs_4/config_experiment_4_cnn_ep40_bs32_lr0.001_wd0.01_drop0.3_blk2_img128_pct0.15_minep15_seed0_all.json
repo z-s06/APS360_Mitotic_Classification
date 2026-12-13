@@ -1,0 +1,29 @@
+{
+ "tag": "experiment_4_cnn_ep40_bs32_lr0.001_wd0.01_drop0.3_blk2_img128_pct0.15_minep15_seed0_all",
+ "args": {
+  "data": "data",
+  "out": "data/primary_runs_4",
+  "threads": 4,
+  "name": "experiment_4",
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "epochs": 40,
+  "bs": 32,
+  "lr": 0.001,
+  "weight_decay": 0.01,
+  "dropout": 0.3,
+  "blocks": 2,
+  "img_size": 128,
+  "patience": 12,
+  "seed": 0,
+  "min_epochs": 15,
+  "pct_start": 0.15,
+  "overwrite": false
+ },
+ "device": "cpu"
+}

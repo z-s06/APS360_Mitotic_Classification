@@ -1,4 +1,6 @@
-"""Baseline: hand-crafted features + Random Forest, 5-fold patient-level CV.
+"""
+baseline.py
+Baseline: hand-crafted features + Random Forest, 5-fold patient-level CV.
 
 Usage examples:
   python baseline.py --data data --threads 4                                  # defaults

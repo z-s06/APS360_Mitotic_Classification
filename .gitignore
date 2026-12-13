@@ -4,9 +4,14 @@ __pycache__/
 
 # Original dataset
 AMi-Br/
+AMi-Br_Benchmark/
 
 # Generated datasets and model checkpoints
 data/X.npy
 data/meta.csv
 data/*.pt
 data/*_oof.npy
+
+make_report_figure.py
+
+.DS_Store

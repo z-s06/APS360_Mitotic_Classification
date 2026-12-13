@@ -1,4 +1,6 @@
-"""Primary model: from-scratch CNN, patient-level 5-fold CV.
+"""
+primary_model.py
+Primary model: from-scratch CNN, patient-level 5-fold CV.
 
 Usage examples:
   python primary_model.py --data data --threads 4 --folds 0 --name experiment_1             # quick first iteration: fold 0 only
@@ -15,17 +17,19 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--data", default="data"); ap.add_argument("--out", default=None)
 ap.add_argument("--threads", type=int, default=4, help="use the same value as baseline.py (both run on CPU)")
 ap.add_argument("--name", default="", help="optional label put at the start of the tag, e.g. experiment_1")
-ap.add_argument("--folds", type=int, nargs="+", default=[0]); ap.add_argument("--epochs", type=int, default=25)
+ap.add_argument("--folds", type=int, nargs="+", default=[0]); ap.add_argument("--epochs", type=int, default=40)
 ap.add_argument("--bs", type=int, default=64); ap.add_argument("--lr", type=float, default=1e-3)
 ap.add_argument("--weight_decay", type=float, default=1e-2); ap.add_argument("--dropout", type=float, default=0.3)
 ap.add_argument("--blocks", type=int, default=2, choices=[1, 2], help="residual blocks per stage")
 ap.add_argument("--img_size", type=int, default=128, help="resize crops (128 = original); smaller is faster on CPU")
 ap.add_argument("--patience", type=int, default=12); ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--min_epochs", type=int, default=15, help="no early stopping / best-checkpoint selection before this epoch")
+ap.add_argument("--pct_start", type=float, default=0.15, help="fraction of training spent warming up the LR (OneCycle)")
 ap.add_argument("--overwrite", action="store_true")
 a = ap.parse_args()
 
 fold_str = "all" if sorted(a.folds) == [0, 1, 2, 3, 4] else "f" + "".join(map(str, sorted(a.folds)))
-auto = f"cnn_ep{a.epochs}_bs{a.bs}_lr{a.lr:g}_wd{a.weight_decay:g}_drop{a.dropout:g}_blk{a.blocks}_img{a.img_size}_seed{a.seed}_{fold_str}"
+auto = f"cnn_ep{a.epochs}_bs{a.bs}_lr{a.lr:g}_wd{a.weight_decay:g}_drop{a.dropout:g}_blk{a.blocks}_img{a.img_size}_pct{a.pct_start:g}_minep{a.min_epochs}_seed{a.seed}_{fold_str}"
 TAG = f"{a.name}_{auto}" if a.name else auto
 OUT = a.out or os.path.join(a.data, "primary_runs"); os.makedirs(OUT, exist_ok=True)
 P = lambda stem, ext: os.path.join(OUT, f"{stem}_{TAG}.{ext}")
@@ -54,9 +58,13 @@ def augment(xb):
     if np.random.rand() < .5: xb = xb.flip(2)
     xb = torch.rot90(xb, np.random.randint(4), (2, 3))
     s = torch.empty(B).uniform_(0.9, 1.1); t = torch.empty(B, 2).uniform_(-0.08, 0.08)          # zoom, shift
-    th = torch.zeros(B, 2, 3); th[:, 0, 0] = 1 / s; th[:, 1, 1] = 1 / s; th[:, :, 2] = t
+    ang = torch.empty(B).uniform_(0, 2 * np.pi)
+    th = torch.zeros(B, 2, 3)
+    th[:, 0, 0] = torch.cos(ang) / s; th[:, 0, 1] = -torch.sin(ang) / s
+    th[:, 1, 0] = torch.sin(ang) / s; th[:, 1, 1] = torch.cos(ang) / s
+    th[:, :, 2] = t
     xb = F.grid_sample(xb, F.affine_grid(th, list(xb.shape), align_corners=False), padding_mode="reflection", align_corners=False)
-    xb = (xb * torch.empty(B, 1, 1, 1).uniform_(0.85, 1.15) * torch.empty(B, 3, 1, 1).uniform_(0.92, 1.08)).clamp(0, 1)  # brightness + per-channel colour shift
+    xb = (xb * torch.empty(B, 1, 1, 1).uniform_(0.75, 1.25) * torch.empty(B, 3, 1, 1).uniform_(0.85, 1.15)).clamp(0, 1)  # brightness + per-channel colour shift
     if np.random.rand() < .3:                                                                    # mild blur
         k = torch.tensor([1., 2., 1.]); k = (k[:, None] * k[None]) / 16
         xb = F.conv2d(F.pad(xb, (1, 1, 1, 1), mode="reflect"), k.expand(3, 1, 3, 3).contiguous(), groups=3)
@@ -72,7 +80,7 @@ class Block(nn.Module):
     def __init__(s, cin, cout, stride):
         super().__init__()
         s.c1 = nn.Conv2d(cin, cout, 3, stride, 1, bias=False); s.b1 = nn.BatchNorm2d(cout)
-        s.c2 = nn.Conv2d(cout, cout, 3, 1, 1, bias=False); s.b2 = nn.BatchNorm2d(cout); s.se = SE(cout)
+        s.c2 = nn.Conv2d(cout, cout, 3, 1, 1, bias=False); s.b2 = nn.BatchNorm2d(cout); nn.init.zeros_(s.b2.weight); s.se = SE(cout)
         s.sk = nn.Identity() if (cin == cout and stride == 1) else nn.Sequential(nn.Conv2d(cin, cout, 1, stride, bias=False), nn.BatchNorm2d(cout))
     def forward(s, x):
         o = F.relu(s.b1(s.c1(x))); o = s.se(s.b2(s.c2(o))); return F.relu(o + s.sk(x))
@@ -129,8 +137,8 @@ for k in sorted(a.folds):
     mu, sd = chan_stats(tr); net = CNN(mu, sd, a.blocks, a.dropout)
     if k == sorted(a.folds)[0]: print("trainable parameters:", sum(q.numel() for q in net.parameters() if q.requires_grad))
     opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=a.weight_decay)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=a.lr, total_steps=a.epochs * int(np.ceil(len(tr) / a.bs)))
-    hist = []; best_auc, best_state, best_ep = -1, None, 0
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=a.lr, pct_start=a.pct_start, total_steps=a.epochs * int(np.ceil(len(tr) / a.bs)))
+    hist = []; min_ep = min(a.min_epochs, a.epochs // 2); best_auc, best_state, best_ep = -1, None, min_ep
     for ep in range(a.epochs):
         t0 = time.time(); net.train(); perm = np.random.permutation(tr); tl = 0
         for i in range(0, len(perm), a.bs):
@@ -142,8 +150,8 @@ for k in sorted(a.folds):
         pv = predict(net, va); vauc = roc_auc_score(yi[va], pv); vl = val_loss(net, va, pw)
         hist.append(dict(epoch=ep, train_loss=tl / len(tr), val_loss=vl, val_auroc=vauc))
         print(f"fold{k} ep{ep:02d} train_loss {tl/len(tr):.3f} val_loss {vl:.3f} val_auroc {vauc:.3f} ({time.time()-t0:.0f}s)")
-        if vauc > best_auc: best_auc, best_ep, best_state = vauc, ep, {n: v.clone() for n, v in net.state_dict().items()}
-        if ep - best_ep >= a.patience: print("early stop"); break                 # early stopping on validation AUROC
+        if ep >= min_ep and vauc > best_auc: best_auc, best_ep, best_state = vauc, ep, {n: v.clone() for n, v in net.state_dict().items()}
+        if ep >= min_ep and ep - best_ep >= a.patience: print("early stop"); break          # early stopping on validation AUROC
     net.load_state_dict(best_state); thr = best_thr(yi[va], predict(net, va))       # decision threshold from validation data only
     p[te] = predict(net, te); pred[te] = (p[te] > thr).astype(int); thr_used[te] = thr
     rows.append(dict(model="CNN", fold=k, n_test=len(te), thr=thr, best_epoch=best_ep, **metrics(yi[te], p[te], pred[te])))

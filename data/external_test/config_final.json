@@ -1,0 +1,57 @@
+{
+ "tag": "final",
+ "args": {
+  "benchmark": "AMi-Br_Benchmark",
+  "datasets": [
+   "AtNorM-Br",
+   "AtNorM-MD"
+  ],
+  "amibr_X": "data/X.npy",
+  "cnn_models": "data/primary_runs_2/cnn_model_fold*_experiment_2_*.pt",
+  "cnn_metrics": "data/primary_runs_2/metrics_per_fold_experiment_2_*.csv",
+  "rf_models": "data/baseline_runs/rf_model_fold*_experiment_1_*.joblib",
+  "rf_metrics": "data/baseline_runs/metrics_per_fold_experiment_1_*.csv",
+  "blocks": 2,
+  "threads": 4,
+  "name": "final",
+  "out": "data/external_test",
+  "n_boot": 1000,
+  "overwrite": false
+ },
+ "models": {
+  "CNN": [
+   "data/primary_runs_2/cnn_model_fold0_experiment_2_cnn_ep40_bs64_lr0.001_wd0.01_drop0.3_blk2_img128_pct0.15_minep15_seed0_all.pt",
+   "data/primary_runs_2/cnn_model_fold1_experiment_2_cnn_ep40_bs64_lr0.001_wd0.01_drop0.3_blk2_img128_pct0.15_minep15_seed0_all.pt",
+   "data/primary_runs_2/cnn_model_fold2_experiment_2_cnn_ep40_bs64_lr0.001_wd0.01_drop0.3_blk2_img128_pct0.15_minep15_seed0_all.pt",
+   "data/primary_runs_2/cnn_model_fold3_experiment_2_cnn_ep40_bs64_lr0.001_wd0.01_drop0.3_blk2_img128_pct0.15_minep15_seed0_all.pt",
+   "data/primary_runs_2/cnn_model_fold4_experiment_2_cnn_ep40_bs64_lr0.001_wd0.01_drop0.3_blk2_img128_pct0.15_minep15_seed0_all.pt"
+  ],
+  "RandomForest": [
+   "data/baseline_runs/rf_model_fold0_experiment_1_rf_n500_leaf3_depthNone_mfsqrt_cwbalanced_subsample_seed0.joblib",
+   "data/baseline_runs/rf_model_fold1_experiment_1_rf_n500_leaf3_depthNone_mfsqrt_cwbalanced_subsample_seed0.joblib",
+   "data/baseline_runs/rf_model_fold2_experiment_1_rf_n500_leaf3_depthNone_mfsqrt_cwbalanced_subsample_seed0.joblib",
+   "data/baseline_runs/rf_model_fold3_experiment_1_rf_n500_leaf3_depthNone_mfsqrt_cwbalanced_subsample_seed0.joblib",
+   "data/baseline_runs/rf_model_fold4_experiment_1_rf_n500_leaf3_depthNone_mfsqrt_cwbalanced_subsample_seed0.joblib"
+  ]
+ },
+ "thresholds_per_model": {
+  "CNN": [
+   0.7699999999999999,
+   0.7699999999999999,
+   0.63,
+   0.57,
+   0.5499999999999999
+  ],
+  "RandomForest": [
+   0.26,
+   0.24,
+   0.25,
+   0.27,
+   0.26
+  ]
+ },
+ "ensemble_threshold": {
+  "CNN": 0.6579999999999999,
+  "RandomForest": 0.256
+ }
+}

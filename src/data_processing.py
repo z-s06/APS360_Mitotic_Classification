@@ -1,4 +1,6 @@
-"""Data processing. Matches crops <-> CSV, validates, dedups, builds patient-level folds.
+"""
+data_processing.py
+Data processing. Matches crops <-> CSV, validates, dedups, builds patient-level folds.
 Usage: python src/data_processing.py --repo AMi-Br --out data """
 
 import argparse, os, hashlib, numpy as np, pandas as pd, cv2

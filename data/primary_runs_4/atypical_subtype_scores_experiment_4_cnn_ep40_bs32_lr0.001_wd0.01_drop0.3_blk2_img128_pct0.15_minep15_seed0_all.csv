@@ -1,0 +1,9 @@
+expert1_label,count,mean_prob,recall
+NMF prometaphase,156,0.543,0.353
+NMF metaphase,88,0.6,0.443
+AMF bipolar assymetric,58,0.645,0.517
+NMF anaphase-telophase,53,0.692,0.623
+AMF segregation,149,0.762,0.738
+AMF other,250,0.795,0.804
+AMF multipolar,69,0.827,0.87
+NMF ring shape,9,0.884,0.889
