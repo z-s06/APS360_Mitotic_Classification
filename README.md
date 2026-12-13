@@ -18,5 +18,5 @@ Benchmarking Deep Learning and Vision Foundation Models for Atypical
 vs. Normal Mitosis Classification with Cross-Dataset Evaluation.
 arXiv:2506.21444. https://doi.org/10.48550/arXiv.2506.21444
 
-Paper: https://arxiv.org/abs/2506.21444v1
+Paper: https://arxiv.org/abs/2506.21444v1<br>
 Repository: https://github.com/DeepMicroscopy/AMi-Br_Benchmark.git 
